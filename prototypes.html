@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New tab prototypes</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=Barlow:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{color-scheme:light;--bg:#fff;--ink:#1a1c1f;--soft:#646a72;--line:#d5d8dc;--accent:#0b4fd8;--on-accent:#fff;--field:#fff}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17191c;--ink:#eceef0;--soft:#9aa1a9;--line:#383d43;--accent:#8cb2ff;--on-accent:#10131a;--field:#202327}
+body[data-view=keys]{--bg:#d8dedb;--ink:#1c2523;--soft:#4f5d59;--line:#b3bdb9;--accent:#b93a17;--key:#fbfcfa;--edge:#a9b4b0;--empty:#cdd5d1}
+[data-theme=dark] body[data-view=keys]{--bg:#1b2221;--ink:#e6ebe8;--soft:#9aa8a3;--line:#3b4744;--accent:#ff9068;--key:#313c39;--edge:#0f1413;--empty:#202928}
+body[data-view=map]{--bg:#f1f1ee;--ink:#191a18;--soft:#5c5f58;--line:#c9cac3;--accent:#191a18;--on-accent:#fff}
+[data-theme=dark] body[data-view=map]{--bg:#121311;--ink:#eeeeea;--soft:#a0a39b;--line:#3a3c37;--accent:#eeeeea;--on-accent:#121311}
+body{background:var(--bg);color:var(--ink);min-height:100vh;font:400 16px/1.4 "Schibsted Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body[data-view=keys]{font-family:Barlow,system-ui,sans-serif}
+body[data-view=map]{font-family:Archivo,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+.icon{display:inline-grid;place-items:center;flex:none;width:1em;height:1em;overflow:hidden}
+.icon img{width:100%;height:100%;object-fit:contain}
+[data-theme=dark] .icon img{background:#f1f3f4;border-radius:.16em;padding:.08em}
+.icon b{font-size:.72em;font-weight:600;line-height:1;width:100%;height:100%;display:grid;place-items:center;background:var(--soft);color:var(--bg);border-radius:3px}
+.actions{display:flex;gap:20px;align-items:center;white-space:nowrap}
+.actions button{padding:6px 0;color:var(--soft)}
+.actions button:hover,.actions [aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+.find{background:none;border:0;outline:0;min-width:0;flex:1}
+.find::placeholder{color:var(--soft);opacity:1}
+.miss{opacity:.16}
+.blank{color:var(--soft);padding:40px 0}
+#app{padding-bottom:72px}
+
+/* 1 Index */
+.index{padding:44px clamp(20px,5vw,80px) 0;max-width:1500px}
+.index header{display:flex;align-items:baseline;gap:32px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.index header:focus-within{border-color:var(--ink)}
+.index .find{font-size:22px}
+.index section{display:grid;grid-template-columns:150px 1fr;gap:24px;padding:32px 0;border-bottom:1px solid var(--line)}
+.index section:last-child{border:0}
+.index h2{font-size:15px;font-weight:400;color:var(--soft);padding-top:.7em}
+.index ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 1.15em;font-size:var(--size);font-weight:500;letter-spacing:-.022em;line-height:1.35}
+.index li a{display:flex;align-items:center;gap:.34em;transition:opacity .12s}
+.index .icon{font-size:.62em}
+.index a:hover span:last-child,.index a.first span:last-child{color:var(--accent);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.16em}
+@media(max-width:700px){.index section{grid-template-columns:1fr;gap:4px}.index h2{padding:0}.index ul{font-size:24px}}
+
+/* 2 Keys */
+.keys{min-height:calc(100vh - 72px);display:flex;flex-direction:column;justify-content:center;max-width:1180px;margin:auto;padding:28px 24px}
+.keys header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:28px;min-height:64px}
+.read{min-width:0}
+.read strong{display:block;font-size:34px;font-weight:500;line-height:1.15;letter-spacing:-.01em}
+.read span{color:var(--soft);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row{display:grid;grid-template-columns:repeat(40,1fr);margin-bottom:8px}
+.key{grid-column:span 4;margin-right:8px;aspect-ratio:1/.92;border-radius:7px;padding:9px 10px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;position:relative;min-width:0;background:var(--empty);color:var(--soft)}
+.key.on{background:var(--key);color:var(--ink);box-shadow:0 3px 0 var(--edge)}
+.key kbd{font:500 15px/1 Barlow,system-ui,sans-serif;color:var(--soft)}
+.key .icon{font-size:26px;position:absolute;top:50%;left:50%;transform:translate(-50%,-56%)}
+.key .label{font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.key:not(.on):hover{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--soft)}
+.key.on:hover{box-shadow:0 3px 0 var(--accent)}
+.key.on:active,.key.down{transform:translateY(3px);box-shadow:none!important}
+.key.over{outline:2px solid var(--accent);outline-offset:2px}
+.loose{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px;color:var(--soft)}
+.loose a{color:var(--ink);display:inline-flex;gap:7px;align-items:center}
+.loose a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){.key{margin-right:4px;padding:5px;border-radius:5px}.row{margin-bottom:5px}.key .label{display:none}.key .icon{font-size:17px;transform:translate(-50%,-20%)}.key kbd{font-size:12px}.keys header{flex-direction:column;align-items:flex-start}}
+
+/* 3 Map */
+.map{height:calc(100vh - 64px);min-height:520px;display:flex;flex-direction:column;padding:0 12px}
+.map header{display:flex;gap:28px;align-items:center;height:60px;padding:0 6px;flex:none}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--soft)}
+.legend span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{width:11px;height:11px}
+@media(max-width:820px){.legend{display:none}}
+.map .find{font-size:18px;height:40px}
+.field{position:relative;flex:1}
+.tile{position:absolute;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;font-stretch:80%;transition:opacity .12s}
+.tile span:first-child{font-weight:600;line-height:1;letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis;padding-bottom:.12em}
+.tile .host{font-size:13px;font-stretch:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile:hover,.tile.first{box-shadow:inset 0 0 0 4px var(--ring)}
+.tile:focus-visible{outline-offset:-5px;outline-color:var(--ring)}
+
+/* Prototype switcher and dialog */
+#switch{position:fixed;bottom:0;left:0;right:0;height:52px;display:flex;justify-content:center;align-items:center;gap:6px;background:#26292d;color:#c9cdd2;font:400 14px/1 system-ui,sans-serif;z-index:5}
+#switch button{padding:9px 14px;border-radius:5px}
+#switch button:hover{color:#fff}
+#switch [aria-pressed=true]{background:#fff;color:#1a1c1f}
+#switch [aria-pressed=true]:hover{color:#1a1c1f}
+#switch :focus-visible{outline-color:#fff}
+#theme{margin-left:20px}
+dialog{margin:auto;width:min(420px,calc(100vw - 32px));border:1px solid var(--line);border-radius:10px;padding:26px;background:var(--field);color:var(--ink);--field:#fff}
+[data-theme=dark] dialog{--field:#24282b}
+dialog::backdrop{background:rgb(10 12 14/.5)}
+dialog h2{font-size:21px;font-weight:600;margin-bottom:18px}
+dialog label{display:block;font-size:14px;margin-bottom:14px}
+dialog input{display:block;width:100%;height:42px;margin-top:5px;padding:0 11px;border:1px solid var(--soft);border-radius:6px;background:transparent;font-size:16px}
+dialog .pair{display:grid;grid-template-columns:1fr 90px;gap:12px}
+#err{color:#b3261e;font-size:14px;margin-bottom:12px}
+[data-theme=dark] #err{color:#ff9d94}
+.foot{display:flex;gap:8px;align-items:center;margin-top:8px}
+.foot button{height:40px;padding:0 16px;border-radius:6px}
+.foot #del{margin-right:auto;padding:0;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
+.foot #cancel{margin-left:auto}
+.foot [type=submit]{background:var(--accent);color:var(--on-accent);font-weight:600}
+[data-theme=dark] body[data-view=keys] .foot [type=submit]{color:#1c0d07}
+@media(max-width:620px){#switch button{padding:9px 8px}#theme{margin-left:0}.index header{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<nav id="switch" aria-label="Prototype">
+  <button data-go="index">1. Index</button>
+  <button data-go="keys">2. Keys</button>
+  <button data-go="map">3. Map</button>
+  <button id="theme"></button>
+</nav>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <form id="form" novalidate>
+    <h2 id="dlgT"></h2>
+    <label>Address<input name="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="example.com"></label>
+    <label>Name<input name="name" autocomplete="off" placeholder="Uses the address if empty"></label>
+    <div class="pair">
+      <label>Group<input name="group" list="groups" autocomplete="off"></label>
+      <label>Key<input name="key" maxlength="1" autocomplete="off"></label>
+    </div>
+    <datalist id="groups"></datalist>
+    <p id="err" role="alert" hidden></p>
+    <div class="foot">
+      <button type="button" id="del">Delete</button>
+      <button type="button" id="cancel">Cancel</button>
+      <button type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+};
+const seed = [
+  ['Gmail','mail.google.com','Work','m',42],['Calendar','calendar.google.com','Work','c',30],
+  ['Drive','drive.google.com','Work','d',14],['Figma','www.figma.com','Work','f',18],
+  ['Notion','www.notion.so','Work','n',9],['Slack','app.slack.com','Work','s',24],
+  ['GitHub','github.com','Code','g',48],['MDN','developer.mozilla.org','Code','k',16],
+  ['Stack Overflow','stackoverflow.com','Code','o',11],['npm','www.npmjs.com','Code','p',7],
+  ['Can I use','caniuse.com','Code','u',4],
+  ['Hacker News','news.ycombinator.com','Reading','h',26],['Wikipedia','www.wikipedia.org','Reading','w',10],
+  ['Ars Technica','arstechnica.com','Reading','a',6],['The Verge','www.theverge.com','Reading','v',5],
+  ['YouTube','www.youtube.com','Home','y',28],['Spotify','open.spotify.com','Home','l',12],
+  ['Reddit','www.reddit.com','Home','r',13],['Netflix','www.netflix.com','Home','x',5],
+  ['OpenStreetMap','www.openstreetmap.org','Home','',3]
+].map(([name, host, group, key, opens], i) => ({ id: 's' + i, name, url: 'https://' + host + '/', group, key, opens }));
+
+let marks = store.get('proto-marks', seed);
+let theme = store.get('proto-theme', matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+let view = ['index', 'keys', 'map'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'index';
+let editing = false, current = null, query = '';
+
+const save = () => store.set('proto-marks', marks);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
+const host = m => new URL(m.url).hostname.replace(/^www\./, '');
+const icon = m => `<span class="icon" aria-hidden="true"><img alt="" src="${esc(new URL(m.url).origin)}/favicon.ico" data-l="${esc(m.name[0].toUpperCase())}"></span>`;
+const link = (m, cls, inner, extra = '') => `<a class="${cls}" data-id="${esc(m.id)}" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer" ${extra}>${inner}</a>`;
+const actions = () => `<div class="actions"><button data-act="add">Add bookmark</button><button data-act="edit" aria-pressed="${editing}">${editing ? 'Done editing' : 'Edit'}</button></div>`;
+const find = () => `<input class="find" aria-label="Find a bookmark" placeholder="${editing ? 'Click a bookmark to edit it' : 'Type to find, Enter to open'}" autocomplete="off" spellcheck="false" value="${esc(query)}">`;
+const groups = () => { const g = new Map(); marks.forEach(m => g.set(m.group, [...(g.get(m.group) || []), m])); return [...g] };
+const blank = '<p class="blank">No bookmarks yet. Add your first one to get started.</p>';
+
+const views = {
+  index() {
+    const n = marks.length, size = n <= 26 ? 40 : n <= 50 ? 26 : 20;
+    return `<div class="index" style="--size:${size}px"><header>${find()}${actions()}</header>${
+      groups().map(([g, ms]) => `<section><h2>${esc(g)}</h2><ul>${
+        ms.map(m => `<li>${link(m, 'mark', icon(m) + `<span>${esc(m.name)}</span>`)}</li>`).join('')}</ul></section>`).join('') || blank}</div>`;
+  },
+  keys() {
+    const by = Object.fromEntries(marks.filter(m => m.key).map(m => [m.key, m]));
+    const loose = marks.filter(m => !m.key);
+    const rows = [['1234567890', 1], ['qwertyuiop', 1], ['asdfghjkl', 2], ['zxcvbnm', 4]];
+    return `<div class="keys"><header><div class="read"><strong></strong><span></span></div>${actions()}</header>${
+      rows.map(([r, start]) => `<div class="row">${[...r].map((k, i) => {
+        const m = by[k], pos = i ? '' : `style="grid-column:${start} / span 4"`;
+        return m ? link(m, 'key on mark', `<kbd>${k.toUpperCase()}</kbd>${icon(m)}<span class="label">${esc(m.name)}</span>`, `data-key="${k}" draggable="true" ${pos}`)
+                 : `<button class="key" data-key="${k}" aria-label="Add a bookmark to ${k.toUpperCase()}" ${pos}><kbd>${k.toUpperCase()}</kbd></button>`;
+      }).join('')}</div>`).join('')}${
+      loose.length ? `<div class="loose">No key yet: ${loose.map(m => link(m, 'mark', icon(m) + esc(m.name))).join('')}</div>` : ''}</div>`;
+  },
+  map: () => `<div class="map"><header>${find()}<div class="legend">${groups().map(([g], i) => `<span><i style="background:${hues[i % hues.length][0]}"></i>${esc(g)}</span>`).join('')}</div>${actions()}</header><div class="field">${marks.length ? '' : blank}</div></div>`
+};
+
+function squarify(items, x, y, w, h) {
+  const out = [], total = items.reduce((s, i) => s + i.v, 0);
+  let rest = items.map(i => ({ ...i, a: i.v / total * w * h })).sort((a, b) => b.a - a.a);
+  while (rest.length) {
+    const side = Math.min(w, h);
+    const worst = r => { const s = r.reduce((t, i) => t + i.a, 0); return Math.max(...r.map(i => Math.max(side * side * i.a / (s * s), s * s / (side * side * i.a)))) };
+    let n = 1;
+    while (n < rest.length && worst(rest.slice(0, n + 1)) <= worst(rest.slice(0, n))) n++;
+    const row = rest.slice(0, n), depth = row.reduce((t, i) => t + i.a, 0) / side;
+    let p = 0;
+    row.forEach(i => { const len = i.a / depth;
+      out.push(w >= h ? { ...i, x, y: y + p, w: depth, h: len } : { ...i, x: x + p, y, w: len, h: depth }); p += len });
+    if (w >= h) { x += depth; w -= depth } else { y += depth; h -= depth }
+    rest = rest.slice(n);
+  }
+  return out;
+}
+const hues = [['#1d5143','#fff'],['#e3ab2f','#1d1503'],['#b8402a','#fff'],['#a8c8dc','#0d2230'],['#45425e','#fff'],['#dcb5ae','#33130d']];
+function drawMap() {
+  const f = $('.field'); if (!f || !marks.length) return;
+  const W = f.clientWidth, H = f.clientHeight, gs = groups();
+  const weigh = m => Math.sqrt(m.opens + 4);
+  f.innerHTML = squarify(gs.map(([g, ms], i) => ({ ms, i, v: ms.reduce((s, m) => s + weigh(m), 0) })), 0, 0, W, H).flatMap(g =>
+    squarify(g.ms.map(m => ({ m, v: weigh(m) })), g.x, g.y, g.w, g.h).map(t => {
+      const [bg, fg] = hues[g.i % hues.length], longest = Math.max(...t.m.name.split(/\s+/).map(s => s.length));
+      const fs = Math.max(13, Math.min(64, (t.w - 28) / longest / .53, (t.h - 44) / t.m.name.split(/\s+/).length));
+      return link(t.m, 'tile mark', `<span style="font-size:${fs}px">${esc(t.m.name)}</span>${t.h > 74 ? `<span class="host">${esc(host(t.m))}</span>` : ''}`,
+        `title="${esc(t.m.name)}, ${esc(t.m.group)}" style="left:${t.x}px;top:${t.y}px;width:${t.w - 3}px;height:${t.h - 3}px;background:${bg};color:${fg};--ring:${fg}"`);
+    })).join('');
+}
+
+function readout(m) {
+  const r = $('.read'); if (!r) return;
+  r.children[0].textContent = m ? m.name : new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  r.children[1].textContent = m ? (editing ? 'Click to edit' : host(m)) : editing ? 'Click a key to change it, or drag it to another key' : 'Press a key to open its bookmark';
+}
+function filter() {
+  const q = query.trim().toLowerCase(); let first = true;
+  document.querySelectorAll('.mark').forEach(a => {
+    const m = marks.find(m => m.id === a.dataset.id);
+    const hit = !q || (m.name + ' ' + host(m) + ' ' + m.group).toLowerCase().includes(q);
+    a.classList.toggle('miss', !hit);
+    a.classList.toggle('first', !!q && hit && first);
+    if (hit) first = false;
+  });
+}
+function render() {
+  document.documentElement.dataset.theme = theme;
+  document.body.dataset.view = view;
+  $('#app').innerHTML = views[view]();
+  if (view === 'map') drawMap();
+  if (view === 'keys') readout(); else filter();
+  document.querySelectorAll('[data-go]').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === view));
+  $('#theme').textContent = theme === 'dark' ? 'Use light' : 'Use dark';
+}
+function openDialog(m, key = '') {
+  current = m; const f = $('#form').elements;
+  $('#dlgT').textContent = m ? 'Edit bookmark' : 'Add bookmark';
+  f.url.value = m?.url || ''; f.name.value = m?.name || '';
+  f.group.value = m?.group || groups()[0]?.[0] || 'Bookmarks'; f.key.value = (m?.key || key).toUpperCase();
+  $('#groups').innerHTML = groups().map(([g]) => `<option value="${esc(g)}">`).join('');
+  $('#del').hidden = !m; $('#err').hidden = true;
+  $('#dlg').showModal(); f.url.focus();
+}
+function count(m) { m.opens++; save() }
+
+document.addEventListener('error', e => {
+  if (e.target.dataset?.l) { const b = document.createElement('b'); b.textContent = e.target.dataset.l; e.target.replaceWith(b) }
+}, true);
+document.addEventListener('click', e => {
+  const t = e.target.closest('a,button'); if (!t) return;
+  if (t.dataset.go) { view = t.dataset.go; query = ''; history.replaceState(null, '', '#' + view); render(); t.blur() }
+  else if (t.id === 'theme') { theme = theme === 'dark' ? 'light' : 'dark'; store.set('proto-theme', theme); render() }
+  else if (t.dataset.act === 'add') openDialog();
+  else if (t.dataset.act === 'edit') { editing = !editing; render(); $('[data-act=edit]').focus() }
+  else if (t.dataset.id) { const m = marks.find(m => m.id === t.dataset.id); if (editing) { e.preventDefault(); openDialog(m) } else count(m) }
+  else if (t.dataset.key) openDialog(null, t.dataset.key);
+});
+document.addEventListener('contextmenu', e => {
+  const a = e.target.closest('.mark'); if (a) { e.preventDefault(); openDialog(marks.find(m => m.id === a.dataset.id)) }
+});
+document.addEventListener('input', e => { if (e.target.matches('.find')) { query = e.target.value; filter() } });
+document.addEventListener('keydown', e => {
+  if ($('#dlg').open || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (view === 'keys') {
+    const a = document.querySelector(`a[data-key="${CSS.escape(e.key.toLowerCase())}"]`);
+    if (a) { a.classList.add('down'); setTimeout(() => a.classList.remove('down'), 140); a.click() }
+    return;
+  }
+  const f = $('.find');
+  if (e.key === 'Escape') { query = f.value = ''; filter() }
+  else if (e.key === 'Enter' && e.target === f) $('.first')?.click();
+  else if (e.key.length === 1 && e.key !== ' ' && e.target !== f) f.focus();
+});
+for (const [on, off] of [['mouseover', 'mouseout'], ['focusin', 'focusout']]) {
+  document.addEventListener(on, e => { const a = e.target.closest?.('.keys .mark'); if (a) readout(marks.find(m => m.id === a.dataset.id)) });
+  document.addEventListener(off, e => { if (e.target.closest?.('.keys .mark')) readout() });
+}
+let dragged = null;
+document.addEventListener('dragstart', e => { dragged = e.target.closest?.('.key.on')?.dataset.key || null });
+document.addEventListener('dragover', e => {
+  const k = dragged && e.target.closest?.('.key'); document.querySelectorAll('.over').forEach(x => x.classList.remove('over'));
+  if (k) { e.preventDefault(); k.classList.add('over') }
+});
+document.addEventListener('drop', e => {
+  const k = dragged && e.target.closest?.('.key'); if (!k) return; e.preventDefault();
+  const a = marks.find(m => m.key === dragged), b = marks.find(m => m.key === k.dataset.key);
+  if (b) b.key = dragged; a.key = k.dataset.key; save(); render();
+});
+document.addEventListener('dragend', () => { dragged = null; document.querySelectorAll('.over').forEach(x => x.classList.remove('over')) });
+$('#form').addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target.elements;
+  const fail = msg => { $('#err').textContent = msg; $('#err').hidden = false };
+  let raw = f.url.value.trim(), url;
+  if (!raw) return fail('Enter an address.');
+  try { url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(raw) ? raw : 'https://' + raw) } catch { return fail('That address is not valid. Try something like example.com.') }
+  if (!/^https?:$/.test(url.protocol)) return fail('Only http and https addresses work here.');
+  const key = f.key.value.trim().toLowerCase();
+  if (key && !/^[a-z0-9]$/.test(key)) return fail('The key must be a letter or a number.');
+  const data = { url: url.href, name: f.name.value.trim() || url.hostname.replace(/^www\./, ''), group: f.group.value.trim() || 'Bookmarks', key };
+  const clash = key && marks.find(m => m.key === key && m !== current);
+  if (clash) return fail(`${key.toUpperCase()} already opens ${clash.name}. Pick another key.`);
+  if (current) Object.assign(current, data); else marks.push({ id: 'b' + Date.now(), opens: 0, ...data });
+  save(); $('#dlg').close(); render();
+});
+$('#cancel').onclick = () => $('#dlg').close();
+$('#del').onclick = () => { marks = marks.filter(m => m !== current); save(); $('#dlg').close(); render() };
+addEventListener('resize', () => { if (view === 'map') { drawMap(); filter() } });
+render();
+</script>
+</body>
+</html>
